@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Your Order | home FURNITURE STUDIO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Simplified Header -->
+    <nav class="navbar navbar-expand-lg bg-white shadow-sm">
+        <div class="container d-flex justify-content-center align-items-center position-relative">
+            <a class="text-decoration-none text-dark mx-auto" href="index.html" style="font-weight: bold; font-size: 28px; line-height: 1;">
+                FURNITURE STUDIO
+            </a>
+            
+            <div class="position-absolute end-0 me-3"><a href="index.html" class="btn btn-outline-dark btn-sm rounded-pill px-3">Return to Home</a></div>
+        </div>
+    </nav>
+
+    <div class="container my-5 pt-5 pb-5 text-center">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <i class="fas fa-box-open text-primary mb-4" style="font-size: 80px;"></i>
+                <h1 class="fw-bold mb-3">Track Your Order</h1>
+                <p class="text-muted mb-4">Enter the tracking number provided via SMS or Email during checkout to find your order status.</p>
+                
+                <form class="mb-5" onsubmit="trackOrder(event)">
+                    <div class="input-group input-group-lg shadow-sm">
+                        <input type="text" id="trkId" class="form-control border-end-0" placeholder="e.g. TRK-498112" required>
+                        <button class="btn border border-start-0 bg-white" type="submit">
+                            <i class="fas fa-search text-danger"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <div id="trackResult" class="d-none text-start p-4 card border-0 shadow rounded-4 bg-white">
+                    <h5 class="fw-bold border-bottom pb-3 mb-3 d-flex justify-content-between">
+                        Order Details
+                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill"><i class="fas fa-truck-fast me-1"></i> Shipped</span>
+                    </h5>
+                    <p class="mb-1 text-muted small">Tracking ID: <strong class="text-dark" id="resTrk"></strong></p>
+                    <p class="mb-1 text-muted small">Name: <strong class="text-dark">Muhammad Yaseen</strong></p>
+                    <p class="mb-1 text-muted small">Total: <strong class="text-dark">Rs. 2090 (COD)</strong></p>
+                    
+                    <div class="mt-4">
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 50%" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <div class="d-flex justify-content-between mt-2 small text-muted fw-bold">
+                            <span>Placed</span>
+                            <span class="text-success">In Transit</span>
+                            <span>Delivered</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function trackOrder(e) {
+            e.preventDefault();
+            const id = document.getElementById('trkId').value.toUpperCase();
+            document.getElementById('resTrk').innerText = id;
+            document.getElementById('trackResult').classList.remove('d-none');
+        }
+    </script>
+</body>
+</html>

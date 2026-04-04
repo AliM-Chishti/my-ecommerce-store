@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>home | FURNITURE STUDIO</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 2. Header & Top Bar -->
+    <div class="top-bar">
+        <div class="marquee-container">
+            <span class="marquee-text"><i class="fas fa-gift"></i> Use Code <strong>THUNDER20</strong> & Get Extra 20% Off</span>
+        </div>
+        <div class="d-none d-md-flex align-items-center">
+            <a href="tel:+923374894567"><i class="fas fa-phone-alt"></i> +92 337 4894567</a>
+            <a href="mailto:info@jeevay.pk"><i class="fas fa-envelope"></i> info@jeevay.pk</a>
+        </div>
+        <div>
+            <a href="#trending" class="fw-bold">Summer sale discount off 50%! Shop Now</a>
+        </div>
+    </div>
+
+    <!-- Main Navigation -->
+    <nav class="navbar sticky-top bg-white py-3 shadow-sm">
+        <div class="container-fluid px-4 px-lg-5">
+            <div class="d-flex w-100 align-items-center justify-content-between flex-row">
+                
+                <!-- COLUMN 1 (LEFT) - Width: 33% -->
+                <div class="d-flex align-items-center justify-content-start" style="width: 33%;">
+                    <button class="navbar-toggler border-0 shadow-none d-lg-none me-3 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenuMobile">
+                        <i class="fas fa-bars fs-3"></i>
+                    </button>
+                    <div class="d-none d-lg-flex">
+                        <ul class="nav flex-row" style="gap: 20px;">
+                            <li class="nav-item"><a class="nav-link text-dark p-0" href="index.html" style="font-weight: 600; font-size: 0.95rem;">HOME</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark p-0" href="#" style="font-weight: 600; font-size: 0.95rem;">BLOGS</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark p-0" href="contact.html" style="font-weight: 600; font-size: 0.95rem;">CONTACT</a></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- COLUMN 2 (CENTER) - Width: 34% -->
+                <div class="d-flex align-items-center justify-content-center text-center" style="width: 34%;">
+                    <a class="text-decoration-none text-dark" href="index.html" style="font-weight: bold; font-size: 28px; line-height: 1;">
+                        FURNITURE STUDIO
+                    </a>
+                </div>
+
+                <!-- COLUMN 3 (RIGHT) - Width: 33% -->
+                <div class="d-flex align-items-center justify-content-end" style="width: 33%; gap: 15px;">
+                    <a href="#" class="text-dark text-decoration-none fs-5 d-none d-md-inline-flex"><i class="fas fa-search"></i></a>
+                    <a href="cart.html" class="text-dark text-decoration-none position-relative fs-5 d-inline-flex">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="position-absolute badge rounded-pill cart-badge" id="cartBadgeCount" style="top: -8px; right: -12px; font-size: 0.6rem; padding: 0.25em 0.5em;">0</span>
+                    </a>
+                    <a href="#" class="text-dark text-decoration-none fs-5"><i class="fas fa-user"></i></a>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown Wrapper -->
+        <div class="w-100 px-3">
+            <div class="collapse navbar-collapse d-lg-none mt-2" id="navMenuMobile">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a class="nav-link py-2 border-bottom fw-bold" href="index.html">HOME</a></li>
+                    <li class="nav-item"><a class="nav-link py-2 border-bottom fw-bold" href="#">BLOGS</a></li>
+                    <li class="nav-item"><a class="nav-link py-2 fw-bold" href="contact.html">CONTACT</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 3. Trust Section -->
+    <div class="trust-bar">
+        <i class="fas fa-star"></i> 5.0 | Customers rate us 4.8/5 based on <span id="reviewCount">124</span> reviews <span class="trust-verified"><i class="fas fa-check-circle text-white me-1"></i>Verified</span>
+    </div>
+
+    <!-- 4.1 Trending Section -->
+    <section class="container my-5 pt-3" id="trending">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h2 class="mb-0">TRENDING</h2>
+                <p class="text-muted mb-0">Top viewed in this week</p>
+            </div>
+            <a href="#" class="btn btn-outline-dark d-none d-md-inline-block rounded-pill fw-bold">View All</a>
+        </div>
+        <div class="row" id="trendingGrid">
+            <!-- Dynamic Injection -->
+        </div>
+        <div class="text-center mt-4">
+            <button class="btn btn-primary-custom" onclick="loadTrendingProducts()">Load More</button>
+        </div>
+    </section>
+
+    <!-- 4.2 Urgency Banner -->
+    <div class="container my-5">
+        <div class="urgency-banner shadow-lg">
+            <div style="position:relative; z-index: 2;">
+                <h3 class="fw-bold mb-1">SUMMER SALE UPTO 50% OFF</h3>
+                <p class="mb-0">HURRY UP!!! Deals end in:</p>
+                <div class="timer-box" id="countdownTimer">
+                    <div class="time-slot"><span id="days">00</span><small>Days</small></div>
+                    <div class="time-slot"><span id="hours">00</span><small>Hours</small></div>
+                    <div class="time-slot"><span id="minutes">00</span><small>Mins</small></div>
+                    <div class="time-slot"><span id="seconds">00</span><small>Secs</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4.3 Featured Collection -->
+    <section class="container my-5 pt-3" id="thunder">
+        <div class="text-center mb-5">
+            <h2 class="mb-0 display-6">Thunder Series ⚡</h2>
+            <p class="text-muted">Premium clogs for supreme comfort</p>
+        </div>
+        <div class="row" id="thunderGrid">
+            <!-- Dynamic Injection -->
+        </div>
+    </section>
+
+    <!-- 4.4 Watch & Buy -->
+    <section class="container my-5 pt-3">
+        <h3 class="mb-4 d-flex align-items-center"><i class="fas fa-play-circle text-danger me-2"></i> Watch and Buy</h3>
+        <div class="horizontal-scroll" id="watchBuyGrid">
+            <!-- Dynamic Injection -->
+        </div>
+    </section>
+
+    <!-- 5.1 FAQ Section -->
+    <section class="container my-5 pt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h2 class="text-center mb-4">Frequently Asked Questions</h2>
+                <div class="accordion shadow-sm rounded-4" id="faqAccordion">
+                    <!-- FAQs dynamically loaded -->
+                </div>
+                <div class="text-center mt-4">
+                    <a href="contact.html" class="fw-bold text-primary">Still have questions? Contact us.</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5.2 Reviews Section -->
+    <section class="bg-white py-5 my-5 border-top border-bottom">
+        <div class="container">
+            <div class="row text-center mb-5">
+                <div class="col-12">
+                    <h2 class="fw-bold">What Our Customers Say</h2>
+                    <h1 class="display-5 fw-bold text-dark mt-3">4.80 <span class="fs-4 text-muted">out of 5</span></h1>
+                    <div class="text-warning fs-3 my-2">
+                        <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="row horizontal-scroll" id="reviewsGrid">
+                <!-- Dynamic Reviews -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section Before Footer -->
+    <div class="container my-5">
+        <div class="row text-center">
+            <div class="col-md-3 col-6 mb-4 features-col">
+                <i class="fas fa-truck features-icon"></i><h6 class="fw-bold">FREE SHIPPING</h6><small class="text-muted">On orders above Rs 1000</small>
+            </div>
+            <div class="col-md-3 col-6 mb-4 features-col">
+                <i class="fas fa-headset features-icon"></i><h6 class="fw-bold">SUPPORT 24/7</h6><small class="text-muted">Contact us 24 hours a day</small>
+            </div>
+            <div class="col-md-3 col-6 mb-4 features-col">
+                <i class="fas fa-undo-alt features-icon"></i><h6 class="fw-bold">5 DAYS RETURN</h6><small class="text-muted">Return it within 5 days</small>
+            </div>
+            <div class="col-md-3 col-6 mb-4 features-col">
+                <i class="fas fa-shield-alt features-icon"></i><h6 class="fw-bold">100% SECURE</h6><small class="text-muted">Ensured payment safety</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. Footer -->
+    <footer class="bg-white text-dark pt-5 pb-3 border-top">
+        <div class="container">
+            <div class="row mb-4">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5 class="fw-bold mb-3" style="color: var(--primary-color);">Contact</h5>
+                    <ul class="list-unstyled text-muted">
+                        <li class="mb-2"><i class="fas fa-map-marker-alt me-2" style="color: var(--secondary-color);"></i> Islamabad, Pakistan</li>
+                        <li class="mb-2"><i class="fas fa-envelope me-2" style="color: var(--secondary-color);"></i> info@jeevay.pk</li>
+                        <li><i class="fas fa-phone me-2" style="color: var(--secondary-color);"></i> +92 337 4894567</li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h5 class="fw-bold mb-3" style="color: var(--primary-color);">Categories</h5>
+                    <ul class="list-unstyled text-muted">
+                        <li><a href="#" class="text-muted">HOME</a></li>
+                        <li><a href="#" class="text-muted">CLOGS</a></li>
+                        <li><a href="#" class="text-muted">BEST COLLECTION</a></li>
+                        <li><a href="#" class="text-muted">SLIPPERS</a></li>
+                        <li><a href="tracking.html" class="text-muted">ORDER TRACKING</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5 class="fw-bold mb-3" style="color: var(--primary-color);">Information</h5>
+                    <ul class="list-unstyled text-muted">
+                        <li><a href="#" class="text-muted">Privacy Policy</a></li>
+                        <li><a href="#" class="text-muted">Refund Policy</a></li>
+                        <li><a href="#" class="text-muted">Shipping Policy</a></li>
+                        <li><a href="#" class="text-muted">Terms of Service</a></li>
+                        <li><a href="contact.html" class="text-muted">Contact Us / FAQs</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <h5 class="fw-bold mb-3" style="color: var(--primary-color);">Newsletter</h5>
+                    <p class="text-muted small">Subscribe to our newsletter and get 10% off your first purchase</p>
+                    <form class="d-flex" onsubmit="event.preventDefault(); alert('Subscribed!')">
+                        <input type="email" class="form-control rounded-start-pill border shadow-sm" placeholder="Your email address" required>
+                        <button type="submit" class="btn btn-dark rounded-end-pill px-4 fw-bold" style="background-color: var(--primary-color); border: none;">Subscribe</button>
+                    </form>
+                    <div class="mt-4">
+                        <h6 class="fw-bold mb-2">Follow Us</h6>
+                        <a href="#" class="fs-4" style="color: var(--primary-color);"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center pt-3 border-top text-muted small">
+                Copyright © 2026 Jeevay.pk. All rights reserved. Design & Managed by Antigravity Studio.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Floating Content -->
+    <a href="https://wa.me/923374894567" target="_blank" class="wa-float"><i class="fab fa-whatsapp"></i></a>
+
+    <div class="sales-popup" id="salesPopup">
+        <img src="https://picsum.photos/100/100" class="popup-img" id="popupImg" alt="Product">
+        <div class="popup-text">
+            <p><strong><span id="popupName">Ali</span></strong> from <strong id="popupCity">Karachi</strong> purchased <strong id="popupProduct">Monster Clogs</strong></p>
+            <small>Just now</small>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
