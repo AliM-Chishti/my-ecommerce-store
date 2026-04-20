@@ -1,15 +1,23 @@
 // main.js - Core UI Logic for home FURNITURE STUDIO
 
 document.addEventListener('DOMContentLoaded', () => {
-    initCountdown();
-    loadTrendingProducts();
-    loadThunderSeries();
-    loadWatchAndBuy();
-    loadFAQs();
-    loadReviews();
-    initSalesPopup();
+    if (document.getElementById('countdownTimer')) initCountdown();
+    if (document.getElementById('trendingGrid')) loadTrendingProducts();
+    if (document.getElementById('shopGrid')) loadShopProducts();
+    if (document.getElementById('faqAccordion')) loadFAQs();
+    if (document.getElementById('reviewsGrid')) loadReviews();
+    if (document.getElementById('salesPopup')) initSalesPopup();
     updateCartBadge();
 });
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+}
 
 function updateCartBadge() {
     let cart = JSON.parse(localStorage.getItem('cart')) || [];
@@ -45,16 +53,19 @@ function createProductCard(p, colClass='col-lg-3 col-md-4 col-sm-6 mb-4') {
     const discount = p.originalPrice > p.price ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
     const badgeHtml = discount > 0 ? `<div class="card-badge">-${discount}%</div>` : '';
     const stars = `<i class="fas fa-star"></i>`.repeat(Math.round(p.rating)) + ` <span class="ms-1">${p.numReviews || 'No'} reviews</span>`;
+    const safeName = escapeHtml(p.name);
+    const safeImageUrl = escapeHtml(p.imageUrl);
+    const safeId = encodeURIComponent(String(p._id ?? ''));
     
     return `
         <div class="${colClass}">
-            <div class="product-card" onclick="location.href='product.html?id=${p._id}'">
+            <div class="product-card" onclick="location.href='product.html?id=${safeId}'">
                 ${badgeHtml}
                 <div class="img-wrapper">
-                    <img src="${p.imageUrl}" alt="${p.name}">
+                    <img src="${safeImageUrl}" alt="${safeName}">
                 </div>
                 <div class="product-info">
-                    <h5 class="product-title">${p.name}</h5>
+                    <h5 class="product-title">${safeName}</h5>
                     <div class="product-reviews">${stars}</div>
                     <div class="price-wrap">
                         ${p.originalPrice > p.price ? `<span class="original-price">Rs.${p.originalPrice}</span>` : ''}
@@ -66,36 +77,58 @@ function createProductCard(p, colClass='col-lg-3 col-md-4 col-sm-6 mb-4') {
     `;
 }
 
-// Trending Section
+// Trending Dashboard
 async function loadTrendingProducts() {
     const grid = document.getElementById('trendingGrid');
-    const products = await fetchProducts(8);
-    grid.innerHTML += products.map(p => createProductCard(p)).join('');
+    const products = await fetchProducts(6); // 1 hero + 5 standard tiles for perfect grid fit
+    
+    let html = '';
+    products.forEach((p, idx) => {
+        const isHero = idx === 0;
+        const discount = p.originalPrice > p.price ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
+        const badgeHtml = discount > 0 ? `<div class="card-badge">-${discount}%</div>` : '';
+        const statHtml = `<div class="stat-pill"><i class="fas ${isHero ? 'fa-fire text-warning' : 'fa-chart-line text-success'}"></i> ${Math.floor(Math.random()*50)+10} sold today</div>`;
+        const stars = `<i class="fas fa-star"></i>`.repeat(Math.round(p.rating)) + ` <span class="ms-1">${p.numReviews || 'No'} reviews</span>`;
+        const safeName = escapeHtml(p.name);
+        const safeImageUrl = escapeHtml(p.imageUrl);
+        const safeId = encodeURIComponent(String(p._id ?? ''));
+        
+        const cardClass = isHero ? 'hero-tile' : 'std-tile';
+        
+        html += `
+            <div class="${cardClass}">
+                <div class="product-card" onclick="location.href='product.html?id=${safeId}'">
+                    ${badgeHtml}
+                    ${statHtml}
+                    <div class="img-wrapper">
+                        <img src="${safeImageUrl}" alt="${safeName}">
+                    </div>
+                    <div class="product-info ${isHero ? 'p-4' : 'p-3'}">
+                        <h5 class="product-title ${isHero ? 'fs-3 mb-2' : ''}">${safeName}</h5>
+                        <div class="product-reviews ${isHero ? 'fs-6' : ''}">${stars}</div>
+                        <div class="price-wrap">
+                            ${p.originalPrice > p.price ? `<span class="original-price">Rs.${p.originalPrice}</span>` : ''}
+                            <span class="sale-price ${isHero ? 'fs-1 text-primary' : ''}">Rs.${p.price}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    grid.innerHTML = html;
 }
 
-// Thunder Series
-async function loadThunderSeries() {
-    const grid = document.getElementById('thunderGrid');
-    const products = await fetchProducts(4);
-    grid.innerHTML = products.map(p => createProductCard(p)).join('');
+// Full Shop Listing
+async function loadShopProducts() {
+    const grid = document.getElementById('shopGrid');
+    if (!grid) return;
+    
+    // Fetch a large number of products for the shop page
+    const products = await fetchProducts(24); 
+    grid.innerHTML = products.map(p => createProductCard(p, 'col-lg-3 col-md-4 col-sm-6 mb-4')).join('');
 }
 
-// Watch & Buy Section
-async function loadWatchAndBuy() {
-    const grid = document.getElementById('watchBuyGrid');
-    const products = await fetchProducts(6);
-    grid.innerHTML = products.map(p => `
-        <div class="product-card" style="width: 280px;" onclick="location.href='product.html?id=${p._id}'">
-            <div class="img-wrapper" style="height: 200px;">
-                <img src="${p.imageUrl}" alt="${p.name}">
-            </div>
-            <div class="product-info p-3 text-center">
-                <h6 class="fw-bold mb-1">${p.name}</h6>
-                <div class="sale-price">Rs.${p.price}</div>
-            </div>
-        </div>
-    `).join('');
-}
 
 // FAQ Section
 const fAQs = [
@@ -115,11 +148,11 @@ function loadFAQs() {
         <div class="accordion-item">
             <h2 class="accordion-header" id="faqH${i}">
                 <button class="accordion-button ${i===0?'':'collapsed'}" type="button" data-bs-toggle="collapse" data-bs-target="#faqC${i}">
-                    ${faq.q}
+                    ${escapeHtml(faq.q)}
                 </button>
             </h2>
             <div id="faqC${i}" class="accordion-collapse collapse ${i===0?'show':''}" data-bs-parent="#faqAccordion">
-                <div class="accordion-body text-muted">${faq.a}</div>
+                <div class="accordion-body text-muted">${escapeHtml(faq.a)}</div>
             </div>
         </div>
     `).join('');
@@ -140,15 +173,15 @@ function loadReviews() {
             <div class="card border-0 shadow-sm rounded-4 h-100 p-4" style="min-width: 300px;">
                 <div class="d-flex align-items-center mb-3">
                     <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:50px; height:50px; font-size:1.2rem;">
-                        ${r.name.charAt(0)}
+                        ${escapeHtml(r.name.charAt(0))}
                     </div>
                     <div class="ms-3">
-                        <h6 class="mb-0 fw-bold">${r.name}</h6>
-                        <small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i>${r.city}</small>
+                        <h6 class="mb-0 fw-bold">${escapeHtml(r.name)}</h6>
+                        <small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i>${escapeHtml(r.city)}</small>
                     </div>
                 </div>
                 <div class="text-warning mb-2">${'<i class="fas fa-star"></i>'.repeat(r.rating)}</div>
-                <p class="text-muted small mb-0">"${r.text}"</p>
+                <p class="text-muted small mb-0">"${escapeHtml(r.text)}"</p>
                 <div class="mt-3 text-end"><span class="badge bg-light text-success"><i class="fas fa-check-circle me-1"></i>Verified Buyer</span></div>
             </div>
         </div>

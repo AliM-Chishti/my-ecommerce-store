@@ -56,6 +56,15 @@
     </div>
 
     <script>
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#39;');
+        }
+
         function renderCart() {
             let cart = JSON.parse(localStorage.getItem('cart')) || [];
             const container = document.getElementById('cartContainer');
@@ -77,15 +86,17 @@
             let subtotal = 0;
 
             cart.forEach((item, index) => {
+                const safeName = escapeHtml(item.name);
+                const safeImageUrl = escapeHtml(item.imageUrl);
                 subtotal += item.price * item.qty;
                 html += `
                     <div class="card border-0 shadow-sm rounded-4 mb-3 p-3 bg-white">
                         <div class="row align-items-center">
                             <div class="col-4 col-md-2 text-center border-end">
-                                <img src="${item.imageUrl}" class="img-fluid rounded" alt="...">
+                                <img src="${safeImageUrl}" class="img-fluid rounded" alt="${safeName}">
                             </div>
                             <div class="col-8 col-md-5">
-                                <h6 class="fw-bold mb-1">${item.name}</h6>
+                                <h6 class="fw-bold mb-1">${safeName}</h6>
                                 <p class="text-muted small mb-0">Qty: ${item.qty}</p>
                             </div>
                             <div class="col-8 col-md-3 text-end mt-3 mt-md-0 fw-bold ${window.innerWidth < 768 ? 'mx-auto' : ''}">
