@@ -1,12 +1,12 @@
 :root {
   --primary-color: #222022;
-  --secondary-color: #C3D809;
+  --secondary-color: #1E9AC0;
   --accent-color: #222022;
-  --success-color: #4cc9f0;
+  --success-color: #1E9AC0;
   --text-dark: #222022;
   --text-light: #666666;
   --bg-light: #ffffff;
-  --bg-gradient: linear-gradient(135deg, #C3D809, #aabf05);
+  --bg-gradient: linear-gradient(135deg, #1E9AC0, #147B9A);
   --font-main: 'Inter', sans-serif;
   --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
@@ -26,7 +26,7 @@ a:hover { color: var(--secondary-color); }
 /* Top Bar */
 .top-bar {
   background: var(--bg-gradient);
-  color: var(--primary-color);
+  color: white;
   font-size: 0.85rem;
   padding: 8px 15px;
   font-weight: 500;
@@ -34,8 +34,8 @@ a:hover { color: var(--secondary-color); }
   justify-content: space-between;
   align-items: center;
 }
-.top-bar a { color: var(--primary-color); margin-left: 15px; border-bottom: 1px dashed rgba(34, 32, 34, 0.5); }
-.top-bar a:hover { border-bottom: 1px solid var(--primary-color); color: var(--primary-color); }
+.top-bar a { color: white; margin-left: 15px; border-bottom: 1px dashed rgba(255, 255, 255, 0.5); }
+.top-bar a:hover { border-bottom: 1px solid white; color: white; }
 
 /* Announcement Marquee on Mobile */
 .marquee-container { overflow: hidden; white-space: nowrap; width: 100%; max-width: 400px; display: inline-block; }
@@ -69,7 +69,7 @@ a:hover { color: var(--secondary-color); }
   background: var(--primary-color); color: white; font-weight: 600; padding: 12px 30px; border-radius: 8px;
   border: none; box-shadow: 0 4px 15px rgba(34, 32, 34, 0.2); transition: var(--transition);
 }
-.btn-primary-custom:hover { background: var(--secondary-color); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(195, 216, 9, 0.4); color: var(--primary-color); }
+.btn-primary-custom:hover { background: var(--secondary-color); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(30, 154, 192, 0.4); color: white; }
 
 /* Product Cards */
 .product-card {
@@ -89,10 +89,68 @@ a:hover { color: var(--secondary-color); }
 .original-price { text-decoration: line-through; color: var(--text-light); font-size: 0.95rem; }
 .sale-price { font-size: 1.35rem; font-weight: 800; color: var(--secondary-color); }
 
+/* Bento Dashboard Grid */
+.bento-dashboard {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 20px;
+}
+.bento-dashboard .product-card {
+  height: 100%;
+}
+.hero-tile {
+  grid-column: span 12;
+}
+
+@media (min-width: 992px) {
+  .hero-tile {
+    grid-column: span 8;
+    grid-row: span 2;
+  }
+  .hero-tile .img-wrapper {
+    height: 400px;
+  }
+  .std-tile {
+    grid-column: span 4;
+  }
+  .std-tile .img-wrapper {
+    height: 200px;
+  }
+}
+@media (min-width: 768px) and (max-width: 991px) {
+  .hero-tile { grid-column: span 12; }
+  .hero-tile .img-wrapper { height: 350px; }
+  .std-tile { grid-column: span 6; }
+}
+@media (max-width: 767px) {
+  .hero-tile { grid-column: span 12; }
+  .std-tile { grid-column: span 6; }
+  .std-tile .img-wrapper { height: 180px; }
+  .std-tile .product-info { padding: 10px; }
+  .std-tile .product-title { font-size: 0.9rem; }
+}
+
+.stat-pill {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  backdrop-filter: blur(5px);
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 20px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
 /* Urgency Banner */
 .urgency-banner {
-  background: var(--bg-gradient); color: var(--primary-color); text-align: center; padding: 40px 20px;
-  border-radius: 20px; margin: 40px 0; box-shadow: 0 20px 40px rgba(195, 216, 9, 0.2); position: relative; overflow: hidden;
+  background: var(--bg-gradient); color: white; text-align: center; padding: 40px 20px;
+  border-radius: 20px; margin: 40px 0; box-shadow: 0 20px 40px rgba(30, 154, 192, 0.2); position: relative; overflow: hidden;
 }
 .urgency-banner::before { content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(34,32,34,0.05) 10%, transparent 20%); background-size: 20px 20px; z-index: 1; opacity: 0.5; }
 .timer-box { display: inline-flex; gap: 15px; margin-top: 20px; z-index: 2; position: relative; }
