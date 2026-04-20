@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const crypto = require('crypto');
 
 const orderSchema = new mongoose.Schema({
     customer: {
@@ -50,7 +51,7 @@ const orderSchema = new mongoose.Schema({
 // Pre-save hook to generate a random tracking ID if not set
 orderSchema.pre('save', function(next) {
     if (!this.trackingId) {
-        this.trackingId = 'TRK-' + Math.floor(100000 + Math.random() * 900000);
+        this.trackingId = 'TRK-' + crypto.randomBytes(6).toString('hex').toUpperCase();
     }
     next();
 });

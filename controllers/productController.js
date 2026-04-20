@@ -1,4 +1,19 @@
 const Product = require('../models/product');
+const mongoose = require('mongoose');
+
+function isValidObjectId(id) {
+    return mongoose.Types.ObjectId.isValid(id);
+}
+
+function pick(obj, allowed) {
+    const out = {};
+    for (const key of allowed) {
+        if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key] !== undefined) {
+            out[key] = obj[key];
+        }
+    }
+    return out;
+}
 
 // Get all products
 exports.getAllProducts = async (req, res) => {
@@ -13,6 +28,9 @@ exports.getAllProducts = async (req, res) => {
 // Get single product by ID
 exports.getProductById = async (req, res) => {
     try {
+        if (!isValidObjectId(req.params.id)) {
+            return res.status(400).json({ message: 'Invalid product id' });
+        }
         const product = await Product.findById(req.params.id);
         if (!product) {
             return res.status(404).json({ message: 'Product not found' });
@@ -25,7 +43,15 @@ exports.getProductById = async (req, res) => {
 
 // Create new product
 exports.createProduct = async (req, res) => {
-    const product = new Product(req.body);
+    const payload = pick(req.body || {}, [
+        'name',
+        'price',
+        'originalPrice',
+        'description',
+        'category',
+        'imageUrl'
+    ]);
+    const product = new Product(payload);
     try {
         const newProduct = await product.save();
         res.status(201).json(newProduct);
@@ -37,9 +63,20 @@ exports.createProduct = async (req, res) => {
 // Update product
 exports.updateProduct = async (req, res) => {
     try {
+        if (!isValidObjectId(req.params.id)) {
+            return res.status(400).json({ message: 'Invalid product id' });
+        }
+        const payload = pick(req.body || {}, [
+            'name',
+            'price',
+            'originalPrice',
+            'description',
+            'category',
+            'imageUrl'
+        ]);
         const updatedProduct = await Product.findByIdAndUpdate(
             req.params.id,
-            req.body,
+            payload,
             { new: true, runValidators: true }
         );
         if (!updatedProduct) {
@@ -54,6 +91,9 @@ exports.updateProduct = async (req, res) => {
 // Delete product
 exports.deleteProduct = async (req, res) => {
     try {
+        if (!isValidObjectId(req.params.id)) {
+            return res.status(400).json({ message: 'Invalid product id' });
+        }
         const product = await Product.findByIdAndDelete(req.params.id);
         if (!product) {
             return res.status(404).json({ message: 'Product not found' });

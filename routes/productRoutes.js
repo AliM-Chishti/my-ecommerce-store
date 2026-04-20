@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const adminKey = require('../middleware/adminKey');
 const {
     getAllProducts,
     getProductById,
@@ -10,8 +11,8 @@ const {
 
 router.get('/', getAllProducts);
 router.get('/:id', getProductById);
-router.post('/', createProduct);
-router.put('/:id', updateProduct);
-router.delete('/:id', deleteProduct);
+router.post('/', adminKey, createProduct);
+router.put('/:id', adminKey, updateProduct);
+router.delete('/:id', adminKey, deleteProduct);
 
 module.exports = router;
