@@ -1,11 +1,25 @@
 const Review = require('../models/Review');
 const Product = require('../models/product');
+const mongoose = require('mongoose');
+
+function pick(obj, allowed) {
+    const out = {};
+    for (const key of allowed) {
+        if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key] !== undefined) {
+            out[key] = obj[key];
+        }
+    }
+    return out;
+}
 
 // @desc    Get reviews for a product
 // @route   GET /api/reviews/:productId
 // @access  Public
 const getProductReviews = async (req, res) => {
     try {
+        if (!mongoose.Types.ObjectId.isValid(req.params.productId)) {
+            return res.status(400).json({ message: 'Invalid product id' });
+        }
         const reviews = await Review.find({ product: req.params.productId, isApproved: true }).sort('-createdAt');
         res.json(reviews);
     } catch (error) {
@@ -18,14 +32,19 @@ const getProductReviews = async (req, res) => {
 // @access  Public
 const addReview = async (req, res) => {
     try {
-        const { product, customerName, location, rating, comment } = req.body;
+        const { product, customerName, location, rating, comment } = req.body || {};
+        if (!mongoose.Types.ObjectId.isValid(product)) {
+            return res.status(400).json({ message: 'Invalid product id' });
+        }
         
         const review = new Review({
-            product,
-            customerName,
-            location,
-            rating,
-            comment
+            ...pick({ product, customerName, location, rating, comment }, [
+                'product',
+                'customerName',
+                'location',
+                'rating',
+                'comment'
+            ])
         });
 
         const createdReview = await review.save();

@@ -1,18 +1,38 @@
 const Order = require('../models/Order');
+const mongoose = require('mongoose');
+
+function pick(obj, allowed) {
+    const out = {};
+    for (const key of allowed) {
+        if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key] !== undefined) {
+            out[key] = obj[key];
+        }
+    }
+    return out;
+}
 
 // @desc    Create new order
 // @route   POST /api/orders
 // @access  Public
 const addOrderItems = async (req, res) => {
     try {
-        const { orderItems, customer, paymentMethod, totalPrice } = req.body;
+        const body = req.body || {};
+        const orderItems = Array.isArray(body.orderItems) ? body.orderItems : [];
+        const customer = body.customer && typeof body.customer === 'object' ? body.customer : {};
+        const paymentMethod = typeof body.paymentMethod === 'string' ? body.paymentMethod : 'COD';
+        const totalPrice = body.totalPrice;
 
         if (orderItems && orderItems.length === 0) {
             return res.status(400).json({ message: 'No order items' });
         } else {
+            const safeItems = orderItems.map((i) => ({
+                ...pick(i || {}, ['name', 'qty', 'image', 'price']),
+                product: i && typeof i.product === 'string' && mongoose.Types.ObjectId.isValid(i.product) ? i.product : undefined
+            }));
+
             const order = new Order({
-                orderItems,
-                customer,
+                orderItems: safeItems,
+                customer: pick(customer, ['name', 'phone', 'email', 'address', 'city']),
                 paymentMethod,
                 totalPrice
             });
@@ -30,7 +50,11 @@ const addOrderItems = async (req, res) => {
 // @access  Public
 const getOrderByTrackingId = async (req, res) => {
     try {
-        const order = await Order.findOne({ trackingId: req.params.id }).populate('orderItems.product', 'name');
+        const trackingId = String(req.params.id || '');
+        if (!/^TRK-[A-Z0-9]{6,32}$/.test(trackingId)) {
+            return res.status(400).json({ message: 'Invalid tracking id' });
+        }
+        const order = await Order.findOne({ trackingId }).populate('orderItems.product', 'name');
 
         if (order) {
             res.json(order);
