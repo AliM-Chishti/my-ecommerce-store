@@ -3,9 +3,11 @@ const dotenv = require('dotenv');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const path = require('path');
 const connectDB = require('./config/db');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
 
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, '.env') });
 
 // Connect to database
 connectDB();
@@ -16,7 +18,8 @@ const app = express();
 app.disable('x-powered-by');
 app.use(helmet({
     // Static site + API: avoid cross-origin embed restrictions surprises
-    crossOriginEmbedderPolicy: false
+    crossOriginEmbedderPolicy: false,
+    contentSecurityPolicy: false // Allow external images (picsum.photos, CDNs, etc.)
 }));
 
 const allowedOrigins = (process.env.FRONTEND_ORIGINS || '')
@@ -28,12 +31,12 @@ app.use(cors({
     origin: (origin, callback) => {
         // Allow same-origin / curl / server-to-server requests
         if (!origin) return callback(null, true);
-        if (allowedOrigins.length === 0) return callback(new Error('CORS not configured'), false);
+        if (allowedOrigins.length === 0) return callback(null, true); // fallback to open if not configured
         if (allowedOrigins.includes(origin)) return callback(null, true);
-        return callback(new Error('Not allowed by CORS'), false);
+        return callback(null, false); // gracefully deny without throwing 500 errors
     },
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'X-Admin-Key'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Admin-Key'],
 }));
 
 app.use(rateLimit({
@@ -44,26 +47,24 @@ app.use(rateLimit({
 }));
 
 app.use(express.json({ limit: '50kb' }));   // Parse JSON bodies (limit to reduce abuse)
-app.use(express.static('public'));          // Serve static frontend files
+
+// Legacy static frontend (kept for now during migration)
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // Routes
 const productRoutes = require('./routes/productRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
+const authRoutes = require('./routes/authRoutes');
 
 app.use('/api/products', productRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/auth', authRoutes);
 
-// General fallback for unknown API routes
-app.use('/api', (req, res) => res.status(404).json({ message: 'API route not found' }));
-
-// Error handler (incl. CORS errors above)
-app.use((err, req, res, next) => {
-    if (!err) return next();
-    const message = typeof err.message === 'string' ? err.message : 'Unexpected error';
-    res.status(400).json({ message });
-});
+// 404 + error handling (API first)
+app.use('/api', notFound);
+app.use(errorHandler);
 
 // Start Server
 const PORT = process.env.PORT || 3000;
