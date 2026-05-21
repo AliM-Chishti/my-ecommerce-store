@@ -1,6 +1,7 @@
 const Review = require('../models/Review');
 const Product = require('../models/product');
 const mongoose = require('mongoose');
+const { sendSuccess, sendError } = require('../utils/apiResponse');
 
 function pick(obj, allowed) {
     const out = {};
@@ -12,57 +13,87 @@ function pick(obj, allowed) {
     return out;
 }
 
-// @desc    Get reviews for a product
-// @route   GET /api/reviews/:productId
-// @access  Public
+async function recalcProductReviewStats(productId) {
+    const oid = new mongoose.Types.ObjectId(productId);
+    const stats = await Review.aggregate([
+        { $match: { product: oid, isApproved: true } },
+        {
+            $group: {
+                _id: '$product',
+                rating: { $avg: '$rating' },
+                numReviews: { $sum: 1 }
+            }
+        }
+    ]);
+
+    if (stats.length > 0) {
+        await Product.findByIdAndUpdate(productId, {
+            rating: stats[0].rating,
+            numReviews: stats[0].numReviews
+        });
+    } else {
+        await Product.findByIdAndUpdate(productId, {
+            rating: 0,
+            numReviews: 0
+        });
+    }
+}
+
+// GET /api/reviews/:productId
 const getProductReviews = async (req, res) => {
     try {
         if (!mongoose.Types.ObjectId.isValid(req.params.productId)) {
-            return res.status(400).json({ message: 'Invalid product id' });
+            return sendError(res, 400, 'Invalid product id', 'INVALID_ID');
         }
         const reviews = await Review.find({ product: req.params.productId, isApproved: true }).sort('-createdAt');
-        res.json(reviews);
+        return sendSuccess(res, 200, reviews);
     } catch (error) {
-        res.status(500).json({ message: 'Server Error' });
+        return sendError(res, 500, 'Could not load reviews', 'SERVER_ERROR');
     }
 };
 
-// @desc    Add review
-// @route   POST /api/reviews
-// @access  Public
+// POST /api/reviews
 const addReview = async (req, res) => {
     try {
-        const { product, customerName, location, rating, comment } = req.body || {};
-        if (!mongoose.Types.ObjectId.isValid(product)) {
-            return res.status(400).json({ message: 'Invalid product id' });
-        }
-        
+        const body = req.validatedBody;
         const review = new Review({
-            ...pick({ product, customerName, location, rating, comment }, [
-                'product',
-                'customerName',
-                'location',
-                'rating',
-                'comment'
-            ])
+            ...pick(body, ['product', 'customerName', 'location', 'rating', 'comment']),
+            isApproved: false
         });
 
         const createdReview = await review.save();
-
-        // Update product statistics
-        const reviews = await Review.find({ product });
-        const numReviews = reviews.length;
-        const avgRating = reviews.reduce((acc, item) => item.rating + acc, 0) / numReviews;
-
-        await Product.findByIdAndUpdate(product, {
-            rating: avgRating,
-            numReviews
-        });
-
-        res.status(201).json(createdReview);
+        return sendSuccess(
+            res,
+            201,
+            createdReview,
+            'Thanks! Your review was submitted and will appear after moderation.'
+        );
     } catch (error) {
-        res.status(500).json({ message: 'Server Error' });
+        return sendError(res, 500, 'Could not submit review', 'SERVER_ERROR');
     }
 };
 
-module.exports = { getProductReviews, addReview };
+// PATCH /api/reviews/:reviewId/approval — admin toggles moderation flag
+const setReviewApproval = async (req, res) => {
+    try {
+        const { reviewId } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(reviewId)) {
+            return sendError(res, 400, 'Invalid review id', 'INVALID_ID');
+        }
+
+        const review = await Review.findById(reviewId);
+        if (!review) {
+            return sendError(res, 404, 'Review not found', 'NOT_FOUND');
+        }
+
+        review.isApproved = Boolean(req.validatedBody.isApproved);
+        await review.save();
+        await recalcProductReviewStats(review.product);
+
+        return sendSuccess(res, 200, review, 'Review moderation updated.');
+    } catch (error) {
+        return sendError(res, 500, 'Could not update review', 'SERVER_ERROR');
+    }
+};
+
+module.exports = { getProductReviews, addReview, setReviewApproval };

@@ -1,5 +1,7 @@
 const Product = require('../models/product');
 const mongoose = require('mongoose');
+const { sendSuccess, sendError } = require('../utils/apiResponse');
+const { escapeRegex } = require('../utils/escapeRegex');
 
 function isValidObjectId(id) {
     return mongoose.Types.ObjectId.isValid(id);
@@ -21,17 +23,6 @@ function isProvided(q, key) {
     return Object.prototype.hasOwnProperty.call(q, key) && q[key] !== undefined;
 }
 
-function pick(obj, allowed) {
-    const out = {};
-    for (const key of allowed) {
-        if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key] !== undefined) {
-            out[key] = obj[key];
-        }
-    }
-    return out;
-}
-
-// Get all products
 exports.getAllProducts = async (req, res) => {
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
     const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
@@ -46,27 +37,26 @@ exports.getAllProducts = async (req, res) => {
     const maxPrice = toNumber(req.query.maxPrice);
 
     if (minPriceProvided && minPrice === undefined) {
-        return res.status(400).json({ message: 'Invalid minPrice' });
+        return sendError(res, 400, 'Invalid minPrice', 'VALIDATION');
     }
     if (maxPriceProvided && maxPrice === undefined) {
-        return res.status(400).json({ message: 'Invalid maxPrice' });
+        return sendError(res, 400, 'Invalid maxPrice', 'VALIDATION');
     }
     if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
-        return res.status(400).json({ message: 'minPrice cannot be greater than maxPrice' });
+        return sendError(res, 400, 'minPrice cannot be greater than maxPrice', 'VALIDATION');
     }
 
     const page = clampInt(req.query.page, { min: 1, max: 100000, fallback: 1 });
     const limit = clampInt(req.query.limit, { min: 1, max: 100, fallback: 24 });
 
     if (pageProvided && String(req.query.page).trim() !== '' && page === 1 && String(req.query.page) !== '1') {
-        // clampInt fallback path (non-numeric) -> reject
         if (!Number.isFinite(parseInt(req.query.page, 10))) {
-            return res.status(400).json({ message: 'Invalid page' });
+            return sendError(res, 400, 'Invalid page', 'VALIDATION');
         }
     }
     if (limitProvided && String(req.query.limit).trim() !== '' && limit === 24 && String(req.query.limit) !== '24') {
         if (!Number.isFinite(parseInt(req.query.limit, 10))) {
-            return res.status(400).json({ message: 'Invalid limit' });
+            return sendError(res, 400, 'Invalid limit', 'VALIDATION');
         }
     }
 
@@ -75,11 +65,11 @@ exports.getAllProducts = async (req, res) => {
     const filter = {};
 
     if (q) {
-        // Simple search without requiring text index
+        const safe = escapeRegex(q);
         filter.$or = [
-            { name: { $regex: q, $options: 'i' } },
-            { description: { $regex: q, $options: 'i' } },
-            { category: { $regex: q, $options: 'i' } }
+            { name: { $regex: safe, $options: 'i' } },
+            { description: { $regex: safe, $options: 'i' } },
+            { category: { $regex: safe, $options: 'i' } }
         ];
     }
     if (category) {
@@ -100,7 +90,7 @@ exports.getAllProducts = async (req, res) => {
     };
 
     if (sortProvided && !sortMap[sort]) {
-        return res.status(400).json({ message: 'Invalid sort' });
+        return sendError(res, 400, 'Invalid sort', 'VALIDATION');
     }
 
     const sortSpec = sortMap[sort] || sortMap.newest;
@@ -113,15 +103,15 @@ exports.getAllProducts = async (req, res) => {
 
         const items = await Product.find(filter).sort(sortSpec).skip(skip).limit(limit);
 
-        // Backwards compatibility: if client didn't ask for paging/search, old UI expects an array
         const usedAdvancedQuery =
             Boolean(q || category || minPriceProvided || maxPriceProvided || pageProvided || limitProvided || sortProvided);
 
         if (!usedAdvancedQuery) {
-            return res.status(200).json(await Product.find().sort({ createdAt: -1 }).limit(50));
+            const list = await Product.find().sort({ createdAt: -1 }).limit(50);
+            return sendSuccess(res, 200, list);
         }
 
-        return res.status(200).json({
+        return sendSuccess(res, 200, {
             items,
             page: safePage,
             pages,
@@ -129,99 +119,77 @@ exports.getAllProducts = async (req, res) => {
             limit
         });
     } catch (error) {
-        return res.status(500).json({ message: 'Failed to load products' });
+        return sendError(res, 500, 'Failed to load products', 'SERVER_ERROR');
     }
 };
 
-// Get distinct categories
 exports.getProductCategories = async (req, res) => {
     try {
         const categories = await Product.distinct('category');
         const cleaned = categories
-            .map(c => (typeof c === 'string' ? c.trim() : ''))
+            .map((c) => (typeof c === 'string' ? c.trim() : ''))
             .filter(Boolean)
             .sort((a, b) => a.localeCompare(b));
-        return res.json(cleaned);
+        return sendSuccess(res, 200, cleaned);
     } catch {
-        return res.status(500).json({ message: 'Failed to load categories' });
+        return sendError(res, 500, 'Failed to load categories', 'SERVER_ERROR');
     }
 };
 
-// Get single product by ID
 exports.getProductById = async (req, res) => {
     try {
         if (!isValidObjectId(req.params.id)) {
-            return res.status(400).json({ message: 'Invalid product id' });
+            return sendError(res, 400, 'Invalid product id', 'INVALID_ID');
         }
         const product = await Product.findById(req.params.id);
         if (!product) {
-            return res.status(404).json({ message: 'Product not found' });
+            return sendError(res, 404, 'Product not found', 'NOT_FOUND');
         }
-        res.status(200).json(product);
+        return sendSuccess(res, 200, product);
     } catch (error) {
-        res.status(500).json({ message: 'Failed to load product' });
+        return sendError(res, 500, 'Failed to load product', 'SERVER_ERROR');
     }
 };
 
-// Create new product
 exports.createProduct = async (req, res) => {
-    const payload = pick(req.body || {}, [
-        'name',
-        'price',
-        'originalPrice',
-        'description',
-        'category',
-        'imageUrl'
-    ]);
-    const product = new Product(payload);
+    const product = new Product(req.validatedBody);
     try {
         const newProduct = await product.save();
-        res.status(201).json(newProduct);
+        return sendSuccess(res, 201, newProduct);
     } catch (error) {
-        res.status(400).json({ message: error.message });
+        return sendError(res, 400, error.message || 'Could not create product', 'VALIDATION_ERROR');
     }
 };
 
-// Update product
 exports.updateProduct = async (req, res) => {
     try {
         if (!isValidObjectId(req.params.id)) {
-            return res.status(400).json({ message: 'Invalid product id' });
+            return sendError(res, 400, 'Invalid product id', 'INVALID_ID');
         }
-        const payload = pick(req.body || {}, [
-            'name',
-            'price',
-            'originalPrice',
-            'description',
-            'category',
-            'imageUrl'
-        ]);
-        const updatedProduct = await Product.findByIdAndUpdate(
-            req.params.id,
-            payload,
-            { new: true, runValidators: true }
-        );
+        const updatedProduct = await Product.findByIdAndUpdate(req.params.id, req.validatedBody, {
+            new: true,
+            runValidators: true
+        });
         if (!updatedProduct) {
-            return res.status(404).json({ message: 'Product not found' });
+            return sendError(res, 404, 'Product not found', 'NOT_FOUND');
         }
-        res.status(200).json(updatedProduct);
+        return sendSuccess(res, 200, updatedProduct);
     } catch (error) {
-        res.status(400).json({ message: error.message });
+        return sendError(res, 400, error.message || 'Could not update product', 'VALIDATION_ERROR');
     }
 };
 
-// Delete product
 exports.deleteProduct = async (req, res) => {
     try {
         if (!isValidObjectId(req.params.id)) {
-            return res.status(400).json({ message: 'Invalid product id' });
+            return sendError(res, 400, 'Invalid product id', 'INVALID_ID');
         }
         const product = await Product.findByIdAndDelete(req.params.id);
         if (!product) {
-            return res.status(404).json({ message: 'Product not found' });
+            return sendError(res, 404, 'Product not found', 'NOT_FOUND');
         }
-        res.status(200).json({ message: 'Product deleted successfully' });
+        return sendSuccess(res, 200, { deleted: true }, 'Product deleted successfully');
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        return sendError(res, 500, error.message || 'Could not delete product', 'SERVER_ERROR');
     }
 };

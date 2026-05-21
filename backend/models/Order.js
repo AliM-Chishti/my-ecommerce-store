@@ -27,10 +27,45 @@ const orderSchema = new mongoose.Schema({
         required: true,
         default: 'COD'
     },
+    /** Sum of line items (from DB prices), excluding shipping */
+    itemsPrice: {
+        type: Number,
+        required: true,
+        min: 0
+    },
+    shippingPrice: {
+        type: Number,
+        required: true,
+        default: 0,
+        min: 0
+    },
+    /** Grand total: itemsPrice + shippingPrice (authoritative) */
     totalPrice: {
         type: Number,
         required: true,
         default: 0.0
+    },
+    /**
+     * Payment lifecycle — COD stays `pending` until fulfilled; Stripe will drive `processing`/`paid`/`failed`.
+     */
+    paymentStatus: {
+        type: String,
+        enum: ['pending', 'processing', 'paid', 'failed', 'refunded'],
+        default: 'pending'
+    },
+    /** Set when Stripe PaymentIntent is created (webhook + capture flow). */
+    stripePaymentIntentId: {
+        type: String,
+        default: undefined
+    },
+    /** Optional: Stripe Checkout Session id for hosted checkout. */
+    stripeCheckoutSessionId: {
+        type: String,
+        default: undefined
+    },
+    paidAt: {
+        type: Date,
+        default: undefined
     },
     isPaid: {
         type: Boolean,

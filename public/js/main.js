@@ -28,18 +28,27 @@ function updateCartBadge() {
 }
 
 // Mock/API Data Base structure for now to prove functionality 
-// (assuming 1 product or a few variations of the Clogs)
+// (assuming 1 product: Sink Splash Guard)
 const MOCK_PRODUCTS = [
-    { _id: '1', name: 'Monster Clogs X', originalPrice: 3998, price: 1890, category: 'Clogs', imageUrl: 'https://picsum.photos/seed/clog1/400/400', rating: 4.8, numReviews: 8 },
-    { _id: '2', name: 'Valor Clogs', originalPrice: 4200, price: 2100, category: 'Clogs', imageUrl: 'https://picsum.photos/seed/clog2/400/400', rating: 5.0, numReviews: 12 },
-    { _id: '3', name: 'Thunder Slides', originalPrice: 2000, price: 999, category: 'Slippers', imageUrl: 'https://picsum.photos/seed/slip1/400/400', rating: 4.5, numReviews: 4 },
-    { _id: '4', name: 'Premium Clogs Pro', originalPrice: 5000, price: 2500, category: 'Clogs', imageUrl: 'https://picsum.photos/seed/clog4/400/400', rating: 4.9, numReviews: 23 },
-    { _id: '5', name: 'Comfort Slide Max', originalPrice: 1500, price: 850, category: 'Slippers', imageUrl: 'https://picsum.photos/seed/slip2/400/400', rating: 4.2, numReviews: 7 }
+    { 
+        _id: '1', 
+        name: 'Luxury Suction Sink Water Blocking Plate Premium Splash Guard', 
+        originalPrice: 1399, 
+        price: 999, 
+        category: 'Kitchen Essentials', 
+        imageUrl: 'https://loto.pk/cdn/shop/files/b745eead736936e83018cd5fb4aa2ad7.jpg?v=1769508723', 
+        rating: 4.9, 
+        numReviews: 142 
+    }
 ];
 
 async function fetchProducts(limit = 4) {
     try {
-        const res = await fetch('/api/products');
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 1500); // 1.5s timeout so UI never hangs
+        const res = await fetch('/api/products', { signal: controller.signal });
+        clearTimeout(timeoutId);
+        
         if (!res.ok) throw new Error('API failed');
         const data = await res.json();
         return data.length ? data.slice(0, limit) : [...MOCK_PRODUCTS].sort(() => 0.5 - Math.random()).slice(0, limit);
@@ -77,44 +86,46 @@ function createProductCard(p, colClass='col-lg-3 col-md-4 col-sm-6 mb-4') {
     `;
 }
 
-// Trending Dashboard
+// Trending Dashboard showing ONLY ONE PRODUCT
 async function loadTrendingProducts() {
     const grid = document.getElementById('trendingGrid');
-    const products = await fetchProducts(6); // 1 hero + 5 standard tiles for perfect grid fit
+    const products = await fetchProducts(1);
     
-    let html = '';
-    products.forEach((p, idx) => {
-        const isHero = idx === 0;
-        const discount = p.originalPrice > p.price ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
-        const badgeHtml = discount > 0 ? `<div class="card-badge">-${discount}%</div>` : '';
-        const statHtml = `<div class="stat-pill"><i class="fas ${isHero ? 'fa-fire text-warning' : 'fa-chart-line text-success'}"></i> ${Math.floor(Math.random()*50)+10} sold today</div>`;
-        const stars = `<i class="fas fa-star"></i>`.repeat(Math.round(p.rating)) + ` <span class="ms-1">${p.numReviews || 'No'} reviews</span>`;
-        const safeName = escapeHtml(p.name);
-        const safeImageUrl = escapeHtml(p.imageUrl);
-        const safeId = encodeURIComponent(String(p._id ?? ''));
-        
-        const cardClass = isHero ? 'hero-tile' : 'std-tile';
-        
-        html += `
-            <div class="${cardClass}">
-                <div class="product-card" onclick="location.href='product.html?id=${safeId}'">
-                    ${badgeHtml}
-                    ${statHtml}
-                    <div class="img-wrapper">
-                        <img src="${safeImageUrl}" alt="${safeName}">
+    if (products.length === 0) return;
+    
+    const p = products[0];
+    const discount = p.originalPrice > p.price ? Math.round(((p.originalPrice - p.price) / p.originalPrice) * 100) : 0;
+    const badgeHtml = discount > 0 ? `<div class="card-badge">-${discount}%</div>` : '';
+    const statHtml = `<div class="stat-pill"><i class="fas fa-fire text-warning"></i> Trending Now in Pakistan!</div>`;
+    const stars = `<i class="fas fa-star"></i>`.repeat(Math.round(p.rating)) + ` <span class="ms-1">${p.numReviews || 'No'} reviews</span>`;
+    const safeName = escapeHtml(p.name);
+    const safeImageUrl = escapeHtml(p.imageUrl);
+    const safeId = encodeURIComponent(String(p._id ?? ''));
+    
+    const html = `
+        <div class="hero-tile w-100 mb-4" style="grid-column: span 12;">
+            <div class="product-card d-flex flex-column flex-md-row" onclick="location.href='product.html?id=${safeId}'" style="height: auto;">
+                ${badgeHtml}
+                ${statHtml}
+                <div class="img-wrapper w-100 w-md-50" style="height: 400px;">
+                    <img src="${safeImageUrl}" alt="${safeName}" style="object-fit: contain; background: #fafafa;">
+                </div>
+                <div class="product-info p-4 d-flex flex-column justify-content-center w-100 w-md-50">
+                    <span class="text-secondary fw-bold mb-2 text-uppercase letter-spacing-1">Kitchen Essential</span>
+                    <h5 class="product-title display-6 fw-bold mb-3">${safeName}</h5>
+                    <div class="product-reviews fs-5 mb-4">${stars}</div>
+                    <p class="text-muted mb-4 fs-5">Keep your clothes and floor completely dry! Featuring powerful suction cups to aggressively grip to wet countertops.</p>
+                    <div class="price-wrap mb-4">
+                        ${p.originalPrice > p.price ? `<span class="original-price fs-4 text-muted">Rs.${p.originalPrice}</span>` : ''}
+                        <span class="sale-price display-5 text-primary fw-bold">Rs.${p.price}</span>
                     </div>
-                    <div class="product-info ${isHero ? 'p-4' : 'p-3'}">
-                        <h5 class="product-title ${isHero ? 'fs-3 mb-2' : ''}">${safeName}</h5>
-                        <div class="product-reviews ${isHero ? 'fs-6' : ''}">${stars}</div>
-                        <div class="price-wrap">
-                            ${p.originalPrice > p.price ? `<span class="original-price">Rs.${p.originalPrice}</span>` : ''}
-                            <span class="sale-price ${isHero ? 'fs-1 text-primary' : ''}">Rs.${p.price}</span>
-                        </div>
-                    </div>
+                    <button class="btn btn-primary-custom btn-lg w-100 py-3 fs-5" onclick="event.stopPropagation(); location.href='product.html?id=${safeId}'">
+                        <i class="fas fa-shopping-cart me-2"></i> View Details & Buy Now
+                    </button>
                 </div>
             </div>
-        `;
-    });
+        </div>
+    `;
     
     grid.innerHTML = html;
 }
@@ -132,14 +143,12 @@ async function loadShopProducts() {
 
 // FAQ Section
 const fAQs = [
-    { q: "Product quality", a: "We use premium EVA material to ensure maximum comfort and durability." },
-    { q: "Free shipping policy", a: "Enjoy free shipping on all orders above Rs. 1000 nationwide." },
-    { q: "Size selection guide", a: "Our sizes run true to standard US sizing. Refer to the size chart on the product page." },
-    { q: "Return & exchange policy", a: "You can return or exchange any unworn item within 5 days of delivery." },
-    { q: "Delivery time", a: "Orders are typically delivered within 3-5 business days via TCS/Leopards." },
-    { q: "International shipping", a: "Currently, we only ship within Pakistan." },
-    { q: "Order tracking", a: "You can track your order using the Tracker ID sent via SMS in our Order Tracking section." },
-    { q: "Eco-friendly materials", a: "Our packaging and some material blends are designed to minimize environmental impact." }
+    { q: "Will the suction cups attach to any sink?", a: "The powerful suction cups securely grip onto smooth, flat surfaces like granite, marble, quartz, stainless steel, and sealed tile countertops." },
+    { q: "Is the material safe for kitchens?", a: "Yes, it is entirely made of food-grade, premium TPR silicone which is completely non-toxic and odor-free." },
+    { q: "Can I wash it in the dishwasher?", a: "Absolutely! The splash guard is dishwasher safe. You can also easily rinse it under warm water with dish soap." },
+    { q: "What are the dimensions?", a: "It provides a wide coverage area, making it perfect for both single and double basin sinks to block maximum water splash." },
+    { q: "Delivery time and shipping cost?", a: "Orders are delivered within 3-5 business days via TCS/Leopards. We offer FREE shipping on all orders." },
+    { q: "Return & exchange policy", a: "You can return or exchange any defective item within 5 days of delivery." }
 ];
 
 function loadFAQs() {
@@ -160,10 +169,10 @@ function loadFAQs() {
 
 // Customer Reviews Section
 const mockReviews = [
-    { name: "Muhammad Yaseen", city: "Karachi", rating: 5, text: "Very comfortable and premium quality. Using it daily." },
-    { name: "Ahmad Raza", city: "Lahore", rating: 4, text: "Good product, delivery took 1 day extra but satisfied." },
-    { name: "Usman Ali", city: "Islamabad", rating: 5, text: "Best clogs in this price range. Value for money!" },
-    { name: "Zainab B.", city: "Faisalabad", rating: 5, text: "So soft! Got it for my husband and he loved it." }
+    { name: "Muhammad Yaseen", city: "Karachi", rating: 5, text: "Very useful product! My clothes don't get wet anymore when washing dishes." },
+    { name: "Ahmad Raza", city: "Lahore", rating: 4, text: "Good product, the suction is very strong. Fast delivery!" },
+    { name: "Usman Ali", city: "Islamabad", rating: 5, text: "Best sink guard. Much better than the plastic ones I used before. Value for money!" },
+    { name: "Zainab B.", city: "Faisalabad", rating: 5, text: "The silicone is soft so it doesn't hurt when I lean against it. Truly a lifesaver in the kitchen." }
 ];
 
 function loadReviews() {
@@ -191,15 +200,16 @@ function loadReviews() {
 // Sales Popup
 function initSalesPopup() {
     const popup = document.getElementById('salesPopup');
-    const names = ['Ali', 'Hamza', 'Umer', 'Sara', 'Ayesha', 'Bilal'];
+    const names = ['Ali', 'Ayesha', 'Umer', 'Sara', 'Fatima', 'Bilal'];
     const cities = ['Karachi', 'Lahore', 'Islamabad', 'Multan'];
-    const products = ['Monster Clogs', 'Thunder Slides', 'Valor Clogs'];
+    const products = ['Splash Guard', 'Luxury Splash Guard'];
     
     setInterval(() => {
         document.getElementById('popupName').innerText = names[Math.floor(Math.random() * names.length)];
         document.getElementById('popupCity').innerText = cities[Math.floor(Math.random() * cities.length)];
         document.getElementById('popupProduct').innerText = products[Math.floor(Math.random() * products.length)];
-        document.getElementById('popupImg').src = 'https://picsum.photos/100/100?random=' + Math.random();
+        // Reuse the single product image
+        document.getElementById('popupImg').src = 'https://homehatchpk.com/cdn/shop/files/LuxurySuctionSinkWaterBlockingPlate.jpg?v=1768564651';
         
         popup.classList.add('show');
         setTimeout(() => popup.classList.remove('show'), 5000);
@@ -222,3 +232,31 @@ function initCountdown() {
         document.getElementById('seconds').innerText = String(Math.floor((distance % (1000)) / 1000)).padStart(2, '0');
     }, 1000);
 }
+// Override Featured Product with Splash Guard
+document.addEventListener("DOMContentLoaded", function() {
+    const trendingGrid = document.getElementById('trendingGrid');
+    if (trendingGrid) {
+        trendingGrid.innerHTML = `
+            <div class="featured-card">
+                <div class="product-card">
+                    <div class="discount-badge">-29%</div>
+                    <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&q=80" 
+                         class="product-image" 
+                         alt="Luxury Splash Guard">
+                    <div class="product-info">
+                        <span class="category">KITCHEN ESSENTIAL</span>
+                        <h3 class="product-title">Luxury Suction Sink Water Blocking Plate Premium Splash Guard</h3>
+                        <div class="rating">★★★★★ <span class="review-count">(142 reviews)</span></div>
+                        <div class="price">
+                            <span class="current-price">Rs.999</span>
+                            <span class="old-price">Rs.1399</span>
+                        </div>
+                        <a href="product.html?id=splash-guard" class="btn btn-dark w-100">
+                            <i class="fas fa-shopping-cart"></i> View Details & Buy Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+});

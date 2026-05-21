@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>home | FURNITURE STUDIO</title>
+    <title>home | DAUR</title>
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Bootstrap CSS -->
@@ -22,7 +22,7 @@
         </div>
         <div class="d-none d-md-flex align-items-center">
             <a href="tel:+923374894567"><i class="fas fa-phone-alt"></i> +92 337 4894567</a>
-            <a href="mailto:info@jeevay.pk"><i class="fas fa-envelope"></i> info@jeevay.pk</a>
+            <a href="mailto:info@daur.pk"><i class="fas fa-envelope"></i> info@daur.pk</a>
         </div>
         <div>
             <a href="#trending" class="fw-bold">Summer sale discount off 50%! Shop Now</a>
@@ -52,7 +52,7 @@
                 <!-- COLUMN 2 (CENTER) - Width: 34% -->
                 <div class="d-flex align-items-center justify-content-center text-center" style="width: 34%;">
                     <a class="text-decoration-none text-dark" href="index.html" style="font-weight: bold; font-size: 28px; line-height: 1;">
-                        FURNITURE STUDIO
+                        DAUR
                     </a>
                 </div>
 
@@ -87,20 +87,43 @@
         <i class="fas fa-star"></i> 5.0 | Customers rate us 4.8/5 based on <span id="reviewCount">124</span> reviews <span class="trust-verified"><i class="fas fa-check-circle text-white me-1"></i>Verified</span>
     </div>
 
-    <!-- 4.1 Trending Section -->
+    <!-- 4.1 Trending / Featured Section -->
     <section class="container my-5 pt-3" id="trending">
         <div class="d-flex justify-content-between align-items-end mb-4">
             <div>
-                <h2 class="mb-0">TRENDING</h2>
-                <p class="text-muted mb-0">Top viewed in this week</p>
+                <h2 class="mb-0">FEATURED PRODUCT</h2>
+                <p class="text-muted mb-0">Our Best Seller</p>
             </div>
-            <a href="#" class="btn btn-outline-dark d-none d-md-inline-block rounded-pill fw-bold">View All</a>
         </div>
+        
         <div class="bento-dashboard" id="trendingGrid">
-            <!-- Dynamic Injection -->
-        </div>
-        <div class="text-center mt-4">
-            <button class="btn btn-primary-custom" onclick="loadTrendingProducts()">Load More</button>
+            <!-- Static Featured Product (Splash Guard) -->
+            <div class="featured-card">
+                <div class="product-card">
+                    <div class="discount-badge">-29%</div>
+                    <img src="https://loto.pk/cdn/shop/files/b745eead736936e83018cd5fb4aa2ad7.jpg?v=1769508723" 
+                         class="product-image" 
+                         alt="Luxury Splash Guard">
+                    
+                    <div class="product-info">
+                        <span class="category">KITCHEN ESSENTIAL</span>
+                        <h3 class="product-title">Luxury Suction Sink Water Blocking Plate Premium Splash Guard</h3>
+                        
+                        <div class="rating">
+                            ★★★★☆ <span class="review-count">(142 reviews)</span>
+                        </div>
+                        
+                        <div class="price">
+                            <span class="current-price">Rs.999</span>
+                            <span class="old-price">Rs.1399</span>
+                        </div>
+                        
+                        <a href="product.html?id=splash-guard" class="btn btn-dark w-100">
+                            <i class="fas fa-shopping-cart"></i> View Details & Buy Now
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -179,21 +202,22 @@
                 <div class="col-lg-3 col-md-6 mb-4">
                     <h5 class="fw-bold mb-3" style="color: var(--primary-color);">Contact</h5>
                     <ul class="list-unstyled text-muted">
-                        <li class="mb-2"><i class="fas fa-map-marker-alt me-2" style="color: var(--secondary-color);"></i> Islamabad, Pakistan</li>
-                        <li class="mb-2"><i class="fas fa-envelope me-2" style="color: var(--secondary-color);"></i> info@jeevay.pk</li>
+                        <li class="mb-2"><i class="fas fa-map-marker-alt me-2" style="color: var(--secondary-color);"></i> Burewala, Pakistan</li>
+                        <li class="mb-2"><i class="fas fa-envelope me-2" style="color: var(--secondary-color);"></i> info@daur.pk</li>
                         <li><i class="fas fa-phone me-2" style="color: var(--secondary-color);"></i> +92 337 4894567</li>
                     </ul>
                 </div>
+                
                 <div class="col-lg-2 col-md-6 mb-4">
                     <h5 class="fw-bold mb-3" style="color: var(--primary-color);">Categories</h5>
                     <ul class="list-unstyled text-muted">
                         <li><a href="#" class="text-muted">HOME</a></li>
-                        <li><a href="#" class="text-muted">CLOGS</a></li>
-                        <li><a href="#" class="text-muted">BEST COLLECTION</a></li>
-                        <li><a href="#" class="text-muted">SLIPPERS</a></li>
+                        <li><a href="#" class="text-muted">KITCHEN ESSENTIALS</a></li>
+                        <li><a href="#" class="text-muted">BEST SELLERS</a></li>
                         <li><a href="tracking.html" class="text-muted">ORDER TRACKING</a></li>
                     </ul>
                 </div>
+                
                 <div class="col-lg-3 col-md-6 mb-4">
                     <h5 class="fw-bold mb-3" style="color: var(--primary-color);">Information</h5>
                     <ul class="list-unstyled text-muted">
@@ -204,6 +228,7 @@
                         <li><a href="contact.html" class="text-muted">Contact Us / FAQs</a></li>
                     </ul>
                 </div>
+                
                 <div class="col-lg-4 col-md-6 mb-4">
                     <h5 class="fw-bold mb-3" style="color: var(--primary-color);">Newsletter</h5>
                     <p class="text-muted small">Subscribe to our newsletter and get 10% off your first purchase</p>
@@ -211,25 +236,44 @@
                         <input type="email" class="form-control rounded-start-pill border shadow-sm" placeholder="Your email address" required>
                         <button type="submit" class="btn btn-dark rounded-end-pill px-4 fw-bold" style="background-color: var(--primary-color); border: none;">Subscribe</button>
                     </form>
+                    
+                    <!-- Updated Social Media Links -->
                     <div class="mt-4">
-                        <h6 class="fw-bold mb-2">Follow Us</h6>
-                        <a href="#" class="fs-4" style="color: var(--primary-color);"><i class="fab fa-instagram"></i></a>
+                        <h6 class="fw-bold mb-3">Follow Us</h6>
+                        <div class="d-flex gap-4">
+                            <!-- Instagram -->
+                            <a href="https://www.instagram.com/shop.daur" 
+                               target="_blank" 
+                               class="fs-3 text-decoration-none" 
+                               style="color: #E1306C;">
+                                <i class="fab fa-instagram"></i>
+                            </a>
+                            
+                            <!-- Facebook -->
+                            <a href="https://www.facebook.com/shop.daur" 
+                               target="_blank" 
+                               class="fs-3 text-decoration-none" 
+                               style="color: #1877F2;">
+                                <i class="fab fa-facebook"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
+            
             <div class="text-center pt-3 border-top text-muted small">
-                Copyright © 2026 Jeevay.pk. All rights reserved. Design & Managed by Antigravity Studio.
+                Copyright © 2023 DAUR. All rights reserved.
             </div>
         </div>
     </footer>
 
     <!-- Floating Content -->
-    <a href="https://wa.me/923374894567" target="_blank" class="wa-float"><i class="fab fa-whatsapp"></i></a>
+    <a href="https://web.whatsapp.com/send?phone=923374894567" target="_blank" class="wa-float"><i class="fab fa-whatsapp"></i></a>
 
     <div class="sales-popup" id="salesPopup">
-        <img src="https://picsum.photos/100/100" class="popup-img" id="popupImg" alt="Product">
+        <img src="https://homehatchpk.com/cdn/shop/files/LuxurySuctionSinkWaterBlockingPlate.jpg?v=1768564651" class="popup-img" id="popupImg" alt="Product">
         <div class="popup-text">
-            <p><strong><span id="popupName">Ali</span></strong> from <strong id="popupCity">Karachi</strong> purchased <strong id="popupProduct">Monster Clogs</strong></p>
+            <p><strong><span id="popupName">Ali</span></strong> from <strong id="popupCity">Karachi</strong> purchased <strong id="popupProduct">Splash Guard</strong></p>
             <small>Just now</small>
         </div>
     </div>

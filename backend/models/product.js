@@ -34,6 +34,16 @@ const productSchema = new mongoose.Schema({
     numReviews: {
         type: Number,
         default: 0
+    },
+    /** Optional variant labels (e.g. shoe sizes). Empty = single SKU in UI. */
+    sizes: {
+        type: [String],
+        default: []
+    },
+    /** Optional inventory; omit on old documents = not tracked in UI. */
+    countInStock: {
+        type: Number,
+        min: 0
     }
 }, { timestamps: true });
 

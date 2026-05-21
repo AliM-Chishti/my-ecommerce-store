@@ -35,7 +35,7 @@ app.use(cors({
         if (allowedOrigins.includes(origin)) return callback(null, true);
         return callback(null, false); // gracefully deny without throwing 500 errors
     },
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Admin-Key'],
 }));
 
